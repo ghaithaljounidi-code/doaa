@@ -1,0 +1,15 @@
+build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.idea/
+*.iml
+.DS_Store
+__pycache__/
+# أسرار التوقيع لا تُرفع أبداً
+*.jks
+*.keystore
+key.properties
+*.p8
+*.p12
+*.mobileprovision
