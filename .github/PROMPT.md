@@ -1,2 +1,3 @@
 # build.yml
 بناء يدوي فقط (Android APK للتجربة، وفحص بناء iOS بلا توقيع). لا يوقّع ولا يرفع للمتاجر.
+testflight.yml: رفع يدوي إلى TestFlight ويحتاج أسرار ASC الثلاثة.

@@ -50,6 +50,12 @@ if "PrivacyInfo.xcprivacy" not in project:
     insert(r"97C146EC1CF9000F007C117D /\* Resources \*/ = \{.*?files = \(\n", f"\t\t\t\t{build},\n")
     project_path.write_text(project, encoding="utf-8")
 
+# آيفون فقط (يغني عن لقطات iPad في المتجر)
+project = project_path.read_text(encoding="utf-8")
+project_path.write_text(
+    re.sub(r'TARGETED_DEVICE_FAMILY = "1,2";', 'TARGETED_DEVICE_FAMILY = 1;', project),
+    encoding="utf-8")
+
 # الأيقونات
 shutil.copytree(ROOT / "store/icons/AppIcon.appiconset",
                 ROOT / "ios/Runner/Assets.xcassets/AppIcon.appiconset", dirs_exist_ok=True)
