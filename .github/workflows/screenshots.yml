@@ -16,17 +16,17 @@ jobs:
       - run: python3 tool/setup.py
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - run: flutter test
-      - run: flutter build ios --simulator --debug
       - name: Capture
         run: |
           UDID=$(xcrun simctl create shots "iPhone 17 Pro")
           xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b
           xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100
-          xcrun simctl install "$UDID" build/ios/iphonesimulator/Runner.app
           mkdir -p design/screenshots
           for scene in home categories duaa share dark; do
+            flutter build ios --simulator --debug --dart-define=SCENE=$scene
             xcrun simctl terminate "$UDID" com.digitalsolution.atharAlduaa || true
-            SIMCTL_CHILD_SCENE=$scene xcrun simctl launch "$UDID" com.digitalsolution.atharAlduaa
+            xcrun simctl install "$UDID" build/ios/iphonesimulator/Runner.app
+            xcrun simctl launch "$UDID" com.digitalsolution.atharAlduaa
             sleep 20
             xcrun simctl io "$UDID" screenshot "design/screenshots/$scene.png"
           done

@@ -1,6 +1,3 @@
-import 'dart:io';
-
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -23,8 +20,9 @@ Future<void> main() async {
   runApp(AtharApp(state: state));
 }
 
-/// وضع تصوير لقطات المتجر على المحاكي (في نسخ التطوير فقط).
-final String? _scene = kDebugMode ? Platform.environment['SCENE'] : null;
+/// وضع تصوير لقطات المتجر على المحاكي (يُفعَّل فقط عند البناء بـ --dart-define=SCENE).
+const String? _scene =
+    bool.hasEnvironment('SCENE') ? String.fromEnvironment('SCENE') : null;
 
 class AtharApp extends StatelessWidget {
   const AtharApp({super.key, required this.state});
