@@ -25,6 +25,7 @@ plist.update({
     "CFBundleDevelopmentRegion": "ar",
     "CFBundleLocalizations": ["ar"],
     "NSPhotoLibraryAddUsageDescription": "لحفظ بطاقة الدعاء في ألبوم الصور.",
+    "NSPhotoLibraryUsageDescription": "يحتاج التطبيق إذن الصور فقط لحفظ بطاقة الدعاء التي تصممها في ألبومك.",
     "ITSAppUsesNonExemptEncryption": False,
 })
 plist_path.write_bytes(plistlib.dumps(plist))
