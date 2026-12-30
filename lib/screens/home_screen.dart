@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import '../models/duaa_model.dart';
+import '../ornament.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'about_screen.dart';
@@ -71,6 +72,8 @@ class _HomeScreenState extends State<HomeScreen> {
           sliver: SliverList.list(children: [
             Row(
               children: [
+                const StarBadge(size: 34),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'أثر الدعاء',
@@ -95,7 +98,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const OrnamentDivider(),
             Row(
               children: [
                 Expanded(
@@ -147,6 +150,8 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 16),
               _DailyCard(state: state),
             ],
+            const SizedBox(height: 8),
+            const OrnamentDivider(),
           ]),
         ),
         if (results.isEmpty)
@@ -182,10 +187,11 @@ class _CategoryTile extends StatelessWidget {
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
         color: selected ? scheme.primary : null,
+        shape: const ArchBorder(),
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 4),
+            padding: const EdgeInsets.fromLTRB(4, 30, 4, 16),
             child: Column(
               children: [
                 Icon(category.icon, size: 40, color: selected ? scheme.onPrimary : AppColors.gold),
@@ -227,10 +233,7 @@ class _DailyCard extends StatelessWidget {
     return Material(
       color: AppColors.teal,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22),
-        side: const BorderSide(color: AppColors.gold, width: 1.5),
-      ),
+      shape: const IslamicBorder(side: BorderSide(color: AppColors.gold, width: 1.5), corner: 24),
       child: InkWell(
         onTap: () => openDuaa(context, state, duaa),
         child: CustomPaint(
@@ -298,14 +301,14 @@ class CategoriesScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text('الأقسام', style: Theme.of(context).textTheme.headlineSmall),
-        const SizedBox(height: 16),
+        const SectionHeading('الأقسام'),
+        const SizedBox(height: 12),
         for (final category in DuaaCategory.values)
           Card(
             clipBehavior: Clip.antiAlias,
             child: ListTile(
               minTileHeight: 96,
-              leading: Icon(category.icon, size: 40, color: AppColors.gold),
+              leading: StarBadge(size: 60, child: Icon(category.icon, size: 26, color: AppColors.gold)),
               title: Text(category.label,
                   style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
               subtitle: Text(
@@ -314,12 +317,14 @@ class CategoriesScreen extends StatelessWidget {
               onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                 builder: (_) => Scaffold(
                   appBar: AppBar(title: Text(category.label)),
-                  body: ListView(
-                    padding: const EdgeInsets.all(16),
-                    children: [
-                      for (final duaa in state.duas.where((d) => d.category == category))
-                        DuaaTile(state: state, duaa: duaa),
-                    ],
+                  body: PatternBackground(
+                    child: ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: [
+                        for (final duaa in state.duas.where((d) => d.category == category))
+                          DuaaTile(state: state, duaa: duaa),
+                      ],
+                    ),
                   ),
                 ),
               )),
@@ -348,8 +353,8 @@ class FavoritesScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text('المفضلة', style: Theme.of(context).textTheme.headlineSmall),
-        const SizedBox(height: 16),
+        const SectionHeading('المفضلة'),
+        const SizedBox(height: 12),
         for (final duaa in favorites) DuaaTile(state: state, duaa: duaa),
       ],
     );
@@ -374,6 +379,10 @@ class _SearchScreenState extends State<SearchScreen> {
     final results = widget.state.duas.where((d) => d.matches(_query)).toList();
     return Column(
       children: [
+        const Padding(
+          padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: SectionHeading('البحث'),
+        ),
         Padding(
           padding: const EdgeInsets.all(16),
           child: TextField(

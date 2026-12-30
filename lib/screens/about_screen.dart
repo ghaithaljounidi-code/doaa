@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../ornament.dart';
+
 /// عن التطبيق وسياسة الخصوصية (شاشة أصلية بلا صفحات ويب).
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -20,7 +22,7 @@ class AboutScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('عن التطبيق والخصوصية')),
-      body: ListView(
+      body: PatternBackground(child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           for (final (title, body) in _sections)
@@ -42,7 +44,7 @@ class AboutScreen extends StatelessWidget {
             child: const Text('تراخيص البرمجيات'),
           ),
         ],
-      ),
+      )),
     );
   }
 }

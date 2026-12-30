@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'app_state.dart';
 import 'models/duaa_model.dart';
+import 'ornament.dart';
 import 'screens/duaa_screen.dart';
 import 'screens/share_card_screen.dart';
 
@@ -31,7 +32,8 @@ class DuaaTile extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: ListTile(
-        minVerticalPadding: 14,
+        minVerticalPadding: 16,
+        leading: const StarBadge(size: 28),
         onTap: () => openDuaa(context, state, duaa),
         title: Text(
           duaa.text,

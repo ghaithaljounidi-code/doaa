@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'ornament.dart';
+
 abstract final class AppColors {
   static const teal = Color(0xFF1E4640);
   static const gold = Color(0xFFC9AD6A);
@@ -35,10 +37,7 @@ ThemeData buildTheme(Brightness brightness) {
       color: card,
       elevation: 1,
       margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: border),
-      ),
+      shape: IslamicBorder(side: BorderSide(color: border.withValues(alpha: dark ? 0.55 : 0.8))),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../app_state.dart';
 import '../models/duaa_model.dart';
+import '../ornament.dart';
 import '../widgets.dart';
 
 /// الدعاء كاملاً مع العدّاد والمفضلة والنسخ والمشاركة.
@@ -41,16 +42,23 @@ class DuaaScreen extends StatelessWidget {
               ),
             ],
           ),
-          body: SafeArea(
+          body: PatternBackground(child: SafeArea(
             child: Column(
               children: [
                 Expanded(
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
+                    padding: const EdgeInsets.all(16),
+                    child: Card(
+                      margin: EdgeInsets.zero,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+                        child: Column(
                       children: [
-                        Text(duaa.title, style: Theme.of(context).textTheme.titleLarge),
-                        const SizedBox(height: 20),
+                        Text(duaa.title,
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.titleLarge),
+                        const OrnamentDivider(),
+                        const SizedBox(height: 12),
                         Text(
                           duaa.text,
                           textAlign: TextAlign.center,
@@ -59,9 +67,12 @@ class DuaaScreen extends StatelessWidget {
                               fontSize: duaa.category == DuaaCategory.quran ? 28 : 22,
                               height: 2.1),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 12),
+                        const OrnamentDivider(),
                         Text(duaa.source, textAlign: TextAlign.center),
                       ],
+                    ),
+                      ),
                     ),
                   ),
                 ),
@@ -103,7 +114,7 @@ class DuaaScreen extends StatelessWidget {
                 ),
               ],
             ),
-          ),
+          )),
         );
       },
     );

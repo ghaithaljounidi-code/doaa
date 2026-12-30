@@ -1,18 +1,30 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_state.dart';
 import 'models/duaa_model.dart';
+import 'ornament.dart';
 import 'screens/home_screen.dart';
 import 'theme.dart';
+import 'widgets.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
   final duas = await DuaaModel.loadAll();
-  runApp(AtharApp(state: AppState(prefs, duas)));
+  final state = AppState(prefs, duas);
+  if (_scene != null) {
+    state.setThemeMode(_scene == 'dark' ? ThemeMode.dark : ThemeMode.light);
+  }
+  runApp(AtharApp(state: state));
 }
+
+/// وضع تصوير لقطات المتجر على المحاكي (في نسخ التطوير فقط).
+final String? _scene = kDebugMode ? Platform.environment['SCENE'] : null;
 
 class AtharApp extends StatelessWidget {
   const AtharApp({super.key, required this.state});
@@ -49,7 +61,17 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
-  int _index = 0;
+  int _index = _scene == 'categories' ? 1 : 0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_scene != 'duaa' && _scene != 'share') return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final duaa = widget.state.duas.firstWhere((d) => d.id == 'q_2_286');
+      _scene == 'duaa' ? openDuaa(context, widget.state, duaa) : openShare(context, duaa);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,16 +84,18 @@ class _MainShellState extends State<MainShell> {
   Widget _buildShell(BuildContext context) {
     final state = widget.state;
     return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: IndexedStack(
-          index: _index,
-          children: [
-            HomeScreen(state: state),
-            CategoriesScreen(state: state),
-            FavoritesScreen(state: state),
-            SearchScreen(state: state),
-          ],
+      body: PatternBackground(
+        child: SafeArea(
+          bottom: false,
+          child: IndexedStack(
+            index: _index,
+            children: [
+              HomeScreen(state: state),
+              CategoriesScreen(state: state),
+              FavoritesScreen(state: state),
+              SearchScreen(state: state),
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: SafeArea(
@@ -79,12 +103,11 @@ class _MainShellState extends State<MainShell> {
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
           child: Material(
             elevation: 4,
-            borderRadius: BorderRadius.circular(32),
+            shape: const IslamicBorder(corner: 20),
             clipBehavior: Clip.antiAlias,
-            child: MediaQuery.removePadding(
-              context: context,
-              removeBottom: true,
-              child: NavigationBar(
+            // Builder: لازم سياق من تحت SafeArea حتى لا يُحسب الحشو السفلي مرتين.
+            child: Builder(
+              builder: (context) => NavigationBar(
                 selectedIndex: _index,
                 onDestinationSelected: (i) {
                   FocusManager.instance.primaryFocus?.unfocus();

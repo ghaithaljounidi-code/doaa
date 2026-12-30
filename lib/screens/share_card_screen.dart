@@ -7,6 +7,7 @@ import 'package:gal/gal.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../models/duaa_model.dart';
+import '../ornament.dart';
 import '../theme.dart';
 import '../widgets.dart';
 
@@ -224,9 +225,9 @@ class _DuaaCard extends StatelessWidget {
             child: Container(
               margin: const EdgeInsets.all(14),
               padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                border: Border.all(color: style.accent, width: 1.5),
-                borderRadius: BorderRadius.circular(18),
+              decoration: ShapeDecoration(
+                shape: IslamicBorder(
+                    side: BorderSide(color: style.accent, width: 1.5), corner: 26),
               ),
               child: Column(
                 children: [
