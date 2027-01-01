@@ -76,5 +76,27 @@ manifest = manifest.replace('android:label="athar_alduaa"', f'android:label="{NA
 assert "WRITE_EXTERNAL_STORAGE" in manifest and "requestLegacyExternalStorage" in manifest
 manifest_path.write_text(manifest, encoding="utf-8")
 
+# توقيع إصدار أندرويد: من متغيرات البيئة فقط (لا يُحفظ أي مفتاح في المستودع)
+gradle_path = ROOT / "android/app/build.gradle.kts"
+gradle = gradle_path.read_text(encoding="utf-8")
+if "ATHAR_KEYSTORE_PATH" not in gradle:
+    signing = '''    signingConfigs {
+        System.getenv("ATHAR_KEYSTORE_PATH")?.let { path ->
+            create("upload") {
+                storeFile = file(path)
+                storePassword = System.getenv("ATHAR_KEYSTORE_PASSWORD")
+                keyAlias = "athar"
+                keyPassword = System.getenv("ATHAR_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {'''
+    assert "    buildTypes {" in gradle and 'signingConfigs.getByName("debug")' in gradle
+    gradle = gradle.replace("    buildTypes {", signing, 1).replace(
+        'signingConfigs.getByName("debug")',
+        'signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")')
+    gradle_path.write_text(gradle, encoding="utf-8")
+
 run("flutter", "pub", "get")
 print("جاهز. شغّل: flutter run")
