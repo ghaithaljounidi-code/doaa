@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'ads.dart';
 import 'app_state.dart';
 import 'models/duaa_model.dart';
 import 'ornament.dart';
@@ -11,7 +12,7 @@ import 'screens/share_card_screen.dart';
 void openDuaa(BuildContext context, AppState state, DuaaModel duaa) {
   Navigator.of(context).push(MaterialPageRoute<void>(
     builder: (_) => DuaaScreen(state: state, duaa: duaa),
-  ));
+  )).then((_) => Ads.onDuaaClosed());
 }
 
 void openShare(BuildContext context, DuaaModel duaa) {

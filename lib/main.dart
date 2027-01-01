@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'ads.dart';
 import 'app_state.dart';
 import 'models/duaa_model.dart';
 import 'ornament.dart';
@@ -18,6 +19,7 @@ Future<void> main() async {
     state.setThemeMode(_scene == 'dark' ? ThemeMode.dark : ThemeMode.light);
   }
   runApp(AtharApp(state: state));
+  Ads.init();
 }
 
 /// وضع تصوير لقطات المتجر على المحاكي (يُفعَّل فقط عند البناء بـ --dart-define=SCENE).
@@ -97,7 +99,9 @@ class _MainShellState extends State<MainShell> {
         ),
       ),
       bottomNavigationBar: SafeArea(
-        child: Padding(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Ads.banner(),
+          Padding(
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
           child: Material(
             elevation: 4,
@@ -136,6 +140,7 @@ class _MainShellState extends State<MainShell> {
             ),
           ),
         ),
+        ]),
       ),
     );
   }

@@ -74,6 +74,13 @@ if "WRITE_EXTERNAL_STORAGE" not in manifest:
         "<application", '<application\n        android:requestLegacyExternalStorage="true"', 1)
 manifest = manifest.replace('android:label="athar_alduaa"', f'android:label="{NAME}"')
 assert "WRITE_EXTERNAL_STORAGE" in manifest and "requestLegacyExternalStorage" in manifest
+# AdMob (بناء أندرويد فقط: تُضاف الحزمة في مسار العمل)
+if "google_mobile_ads" in (ROOT / "pubspec.yaml").read_text(encoding="utf-8") and "APPLICATION_ID" not in manifest:
+    assert "</application>" in manifest
+    manifest = manifest.replace("</application>", '''    <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-9282932024603879~4692697973" />
+    </application>''', 1)
 manifest_path.write_text(manifest, encoding="utf-8")
 
 # توقيع إصدار أندرويد: من متغيرات البيئة فقط (لا يُحفظ أي مفتاح في المستودع)

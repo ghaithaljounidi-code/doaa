@@ -1,10 +1,10 @@
 name: Android Release (AAB)
-# يدوي فقط
+# يدوي فقط. يبني AAB ويدفعه إلى فرع aab-build ليُوقَّع بمفتاح الرفع خارج المستودع.
 on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   aab:
@@ -15,22 +15,18 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: subosito/flutter-action@v2
         with: { channel: stable, cache: true }
-      - name: مفتاح التوقيع من الأسرار
-        env:
-          B64: ${{ secrets.ATHAR_KEYSTORE_BASE64 }}
+      - name: إضافة الإعلانات (أندرويد فقط)
         run: |
-          test -n "$B64" || { echo "::error::أضف السر ATHAR_KEYSTORE_BASE64"; exit 1; }
-          echo "$B64" | base64 -d > "$RUNNER_TEMP/athar.jks"
-          echo "ATHAR_KEYSTORE_PATH=$RUNNER_TEMP/athar.jks" >> "$GITHUB_ENV"
+          cp android_extra/ads.dart lib/ads.dart
+          flutter pub add 'google_mobile_ads:^6.0.0'
       - run: python3 tool/setup.py
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - run: flutter test
-      - name: بناء AAB
-        env:
-          ATHAR_KEYSTORE_PASSWORD: ${{ secrets.ATHAR_KEYSTORE_PASSWORD }}
+      - run: flutter build appbundle --release
+      - name: دفع الملف إلى فرع مؤقت
         run: |
-          flutter build appbundle --release
-          keytool -printcert -jarfile build/app/outputs/bundle/release/app-release.aab | grep -q "O=Athar" || { echo "::error::التوقيع ليس بمفتاح الرفع"; exit 1; }
-      - uses: actions/upload-artifact@v4
-        with:
-          name: athar-release-aab
-          path: build/app/outputs/bundle/release/app-release.aab
+          mkdir /tmp/out && cp build/app/outputs/bundle/release/app-release.aab /tmp/out/
+          cd /tmp/out && git init -q -b aab-build
+          git config user.name github-actions && git config user.email actions@github.com
+          git add . && git commit -qm "AAB ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" aab-build
