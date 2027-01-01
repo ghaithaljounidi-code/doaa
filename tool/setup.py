@@ -105,5 +105,15 @@ if "ATHAR_KEYSTORE_PATH" not in gradle:
         'signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")')
     gradle_path.write_text(gradle, encoding="utf-8")
 
+# خلل في أداة lint مع إضافة webview (تابعة للإعلانات): نعطّل فحص lintVital أثناء البناء
+root_gradle = ROOT / "android/build.gradle.kts"
+text = root_gradle.read_text(encoding="utf-8")
+if "lintVital" not in text:
+    root_gradle.write_text(text + '''
+subprojects {
+    tasks.matching { it.name.startsWith("lintVital") }.configureEach { enabled = false }
+}
+''', encoding="utf-8")
+
 run("flutter", "pub", "get")
 print("جاهز. شغّل: flutter run")
